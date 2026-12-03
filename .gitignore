@@ -29,6 +29,9 @@ device_*.png
 发布归档/
 回填验收报告_*.md
 
+# ---- 图标设计原始素材（本地留存，不入库；成品图标见 Assets.xcassets）----
+icon_source/
+
 # ---- Python 缓存 ----
 __pycache__/
 *.pyc
