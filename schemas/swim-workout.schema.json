@@ -1,0 +1,173 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local/schemas/swim-workout.schema.json",
+  "title": "Swim Workout Record (Mi Fitness -> Apple Health bridge)",
+  "description": "取数端（Python）产出、iOS 写入端消费的标准游泳记录结构。单位在字段名或 description 中显式给出；HealthKit 落点见 x-healthkit。",
+  "type": "object",
+  "required": ["schema_version", "exported_at", "source", "workout"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0",
+      "description": "本结构的语义版本；写入端据此做兼容分支。"
+    },
+    "exported_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "本条记录的导出时间（UTC ISO-8601，带 Z）。"
+    },
+    "source": {
+      "type": "object",
+      "required": ["vendor", "sport_type_code", "timezone_offset_s"],
+      "additionalProperties": false,
+      "properties": {
+        "vendor": { "type": "string", "const": "xiaomi_mi_fitness" },
+        "device": { "type": ["string", "null"], "description": "原始设备名，如 小米手环10 陶瓷版。" },
+        "record_ref": { "type": ["string", "null"], "description": "云端记录引用（如有）；不作为敏感凭证输出。" },
+        "sport_type_code": { "type": "integer", "description": "小米 proto_type / sport_type；9=泳池游泳。" },
+        "sport_label": {
+          "type": "string",
+          "enum": ["pool_swim", "open_water_swim", "unknown"],
+          "description": "归一化运动类型。"
+        },
+        "timezone_offset_s": { "type": "integer", "description": "本地时区偏移，秒；东八区为 28800。" }
+      }
+    },
+    "workout": {
+      "type": "object",
+      "required": ["start_at", "end_at", "duration_s", "distance_m"],
+      "additionalProperties": false,
+      "properties": {
+        "start_at": { "type": "string", "format": "date-time", "x-healthkit": "HKWorkout startDate" },
+        "end_at": { "type": "string", "format": "date-time", "x-healthkit": "HKWorkout endDate" },
+        "duration_s": { "type": "number", "minimum": 0, "x-healthkit": "HKWorkout duration" },
+        "distance_m": { "type": "number", "minimum": 0, "x-healthkit": "distanceSwimming 样本 / totalDistance" },
+        "active_energy_kcal": { "type": ["number", "null"], "minimum": 0, "x-healthkit": "activeEnergyBurned 样本" },
+        "total_energy_kcal": { "type": ["number", "null"], "minimum": 0, "x-healthkit": "Workout 总能量 metadata / 对照留存" },
+        "avg_heart_rate_bpm": { "type": ["integer", "null"], "minimum": 0, "x-healthkit": "heartRate 统计均值" },
+        "max_heart_rate_bpm": { "type": ["integer", "null"], "minimum": 0, "x-healthkit": "heartRate 统计最大值" },
+        "min_heart_rate_bpm": { "type": ["integer", "null"], "minimum": 0, "x-healthkit": "heartRate 统计最小值" },
+        "avg_pace_s_per_100m": { "type": ["number", "null"], "minimum": 0, "description": "平均配速，秒/100米；展示层转 m'ss\"。HealthKit 无配速类型，由距离/时间推算。" },
+        "fastest_pace_s_per_100m": { "type": ["number", "null"], "minimum": 0, "description": "最快配速（数值越小越快），秒/100米。" },
+        "slowest_pace_s_per_100m": { "type": ["number", "null"], "minimum": 0, "description": "最慢配速，秒/100米。" },
+        "laps": { "type": ["integer", "null"], "minimum": 0, "description": "趟数。x-healthkit: lap 数量 / metadata" },
+        "stroke_count": { "type": ["integer", "null"], "minimum": 0, "x-healthkit": "totalSwimmingStrokeCount" },
+        "avg_stroke_frequency": { "type": ["number", "null"], "minimum": 0, "description": "平均划频（次/分）。HealthKit 无类型，自留/metadata。" },
+        "max_stroke_frequency": { "type": ["number", "null"], "minimum": 0, "description": "最大划频。HealthKit 无类型。" },
+        "avg_swolf": { "type": ["number", "null"], "minimum": 0, "description": "平均 SWOLF。HealthKit 仅 metadata/lap 事件可挂。" },
+        "best_swolf": { "type": ["number", "null"], "minimum": 0, "description": "最佳 SWOLF（数值越小越好）。" },
+        "main_stroke": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "code": { "type": ["integer", "null"], "description": "小米泳姿编码；1=蛙泳。" },
+            "label": {
+              "type": "string",
+              "enum": ["breaststroke", "freestyle", "backstroke", "butterfly", "medley", "other", "unknown"],
+              "description": "归一化泳姿；无法识别时 unknown。"
+            }
+          },
+          "x-healthkit": "HKMetadataKeySwimmingStrokeStyle（展示受限）"
+        },
+        "pool_length_m": { "type": ["number", "null"], "minimum": 0, "description": "泳池长度（米）；小米常为 0/缺失，置 null。" }
+      }
+    },
+    "heart_rate_series": {
+      "type": "array",
+      "description": "心率时序。当前为分钟级；逆向 record 文件后可升级为秒级。",
+      "items": {
+        "type": "object",
+        "required": ["epoch_s", "bpm"],
+        "additionalProperties": false,
+        "properties": {
+          "epoch_s": { "type": "integer", "description": "Unix 秒（本地时区由 source.timezone_offset_s 解释）。" },
+          "bpm": { "type": ["integer", "null"], "minimum": 0, "description": "心率；0/空值置 null。" }
+        }
+      },
+      "x-healthkit": "逐条写入 heartRate 样本，时间戳对齐 Workout"
+    },
+    "hr_zones_xiaomi": {
+      "type": "object",
+      "description": "小米口径的五段心率区间时长。注意：与 Apple Watch 按绝对值划分的区间口径不同，不能直接套用；HealthKit 无区间时长类型，自留/metadata。",
+      "additionalProperties": false,
+      "properties": {
+        "warm_up_s": { "type": ["number", "null"], "minimum": 0 },
+        "fat_burning_s": { "type": ["number", "null"], "minimum": 0 },
+        "aerobic_s": { "type": ["number", "null"], "minimum": 0 },
+        "anaerobic_s": { "type": ["number", "null"], "minimum": 0 },
+        "extreme_s": { "type": ["number", "null"], "minimum": 0 }
+      }
+    },
+    "hr_zones_apple": {
+      "type": "object",
+      "description": "Apple 口径五档心率区间离线预览。按最大心率百分比 60/70/80/90 分界归档逐分钟心率；取数端无 Apple 系统配置，阈值来自手动 HRmax 或年龄估算，写入端真机以系统配置为准重算。",
+      "additionalProperties": false,
+      "required": ["available", "source", "hrmax_bpm", "thresholds_bpm", "z1_s", "z2_s", "z3_s", "z4_s", "z5_s", "classified_points", "note"],
+      "properties": {
+        "available": { "type": "boolean", "description": "是否具备阈值来源并完成分档。" },
+        "source": { "type": "string", "enum": ["manual_hrmax", "age_estimate", "none"], "description": "阈值来源：手动最大心率 / 年龄性别估算 / 无来源。" },
+        "hrmax_bpm": { "type": ["integer", "null"], "minimum": 100, "maximum": 220 },
+        "thresholds_bpm": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["z1_ceiling", "z2_ceiling", "z3_ceiling", "z4_ceiling"],
+          "properties": {
+            "z1_ceiling": { "type": ["integer", "null"], "minimum": 0, "description": "Z1 上界（<此值），bpm。" },
+            "z2_ceiling": { "type": ["integer", "null"], "minimum": 0, "description": "Z2 上界，bpm。" },
+            "z3_ceiling": { "type": ["integer", "null"], "minimum": 0, "description": "Z3 上界，bpm。" },
+            "z4_ceiling": { "type": ["integer", "null"], "minimum": 0, "description": "Z4 上界，bpm；≥ 此值为 Z5。" }
+          }
+        },
+        "z1_s": { "type": ["integer", "null"], "minimum": 0, "description": "Z1 时长（秒）。" },
+        "z2_s": { "type": ["integer", "null"], "minimum": 0, "description": "Z2 时长（秒）。" },
+        "z3_s": { "type": ["integer", "null"], "minimum": 0, "description": "Z3 时长（秒）。" },
+        "z4_s": { "type": ["integer", "null"], "minimum": 0, "description": "Z4 时长（秒）。" },
+        "z5_s": { "type": ["integer", "null"], "minimum": 0, "description": "Z5 时长（秒）。" },
+        "classified_points": { "type": "integer", "minimum": 0, "description": "参与分档的有效心率点数（分钟级）。" },
+        "note": { "type": "string" }
+      }
+    },
+    "training_metrics": {
+      "type": "object",
+      "description": "训练评估指标。HealthKit 均无对应展示类型，存本地库 + Workout metadata，不指望健身 App 渲染。",
+      "additionalProperties": false,
+      "properties": {
+        "aerobic_effect": { "type": ["number", "null"], "description": "有氧训练效果（train_effect）。" },
+        "anaerobic_effect": { "type": ["number", "null"], "description": "无氧训练效果。" },
+        "training_load_tl": { "type": ["number", "null"], "description": "训练负荷 TL。" },
+        "recovery_time_h": { "type": ["number", "null"], "description": "恢复时间，小时。" },
+        "vitality": { "type": ["number", "null"], "description": "元气值。" },
+        "training_experience_code": { "type": ["integer", "null"], "description": "训练感受编码（小米）；档位标签由展示层映射。" }
+      }
+    },
+    "segments": {
+      "type": "array",
+      "description": "分段明细（每趟/每段）。record 文件逆向成功前为空数组；结构预留。",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "index": { "type": "integer", "minimum": 1 },
+          "distance_m": { "type": ["number", "null"] },
+          "duration_s": { "type": ["number", "null"] },
+          "pace_s_per_100m": { "type": ["number", "null"] },
+          "stroke_count": { "type": ["integer", "null"] },
+          "swolf": { "type": ["number", "null"] },
+          "stroke": {
+            "type": "object",
+            "properties": {
+              "code": { "type": ["integer", "null"] },
+              "label": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "notes": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "口径/缺失/异常说明，供写入端与人工核对参考。"
+    }
+  }
+}

@@ -1,0 +1,38 @@
+# ---- macOS ----
+.DS_Store
+
+# ---- Xcode / 构建产物 ----
+DerivedData/
+build/
+*.xcuserstate
+xcuserdata/
+*.xcuserdatad/
+*.xcarchive
+*.ipa
+*.app/
+*.mobileprovision
+*.dSYM/
+
+# ---- 个人敏感数据（禁止入库）----
+# 解密密钥 / 密文 / 明文二进制 / 离线逆向样本
+mifit_data/fds_offline/
+mifit_data/records/
+mifit_data/*.bin
+# 真实运动数据与登录输出
+mifit_data/*.json
+mifit_data/relogin_out.txt
+exports/
+samples/
+
+# ---- 个人截图与本地归档产物（含设备标识 / 描述文件）----
+device_*.png
+发布归档/
+回填验收报告_*.md
+
+# ---- Python 缓存 ----
+__pycache__/
+*.pyc
+.venv/
+
+# 早期未引用的残留副本
+iOS/MiCloud/
