@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MiToHealthBridge iOS 功能说明书</title>
+<style>
+  :root{--bg:#f5f7f9;--card:#fff;--ink:#16191d;--ink2:#4b535c;--ink3:#828b95;--line:#e2e5ea;--teal:#0e7490;--teal-bg:#ecfeff;--blue:#2563eb;--blue-bg:#eff4ff;--green:#15803d;--green-bg:#f0fdf4;--amber:#b45309;--amber-bg:#fff7ed;--red:#b91c1c;--red-bg:#fef2f2;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;font-size:15px;line-height:1.72;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:920px;margin:0 auto;padding:24px 18px 90px}
+  header{background:linear-gradient(135deg,#0e7490,#2563eb);color:#fff;border-radius:18px;padding:28px 26px;margin-bottom:18px}
+  header h1{font-size:25px;margin:0 0 8px;font-weight:700}header .sub{font-size:14px;opacity:.9;margin:0}header .meta{font-size:12.5px;opacity:.74;margin-top:14px}
+  h2{font-size:19px;margin:32px 0 12px;font-weight:650}h3{font-size:16px;margin:20px 0 8px;font-weight:620}
+  .badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.badges span{font-size:12px;padding:4px 11px;border-radius:999px;background:rgba(255,255,255,.16)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:12px 0}
+  .note{border-radius:12px;padding:14px 16px;margin:14px 0;font-size:14px;border:1px solid}
+  .note.amber{background:var(--amber-bg);border-color:#fed7aa}.note.green{background:var(--green-bg);border-color:#bbf7d0}.note.blue{background:var(--blue-bg);border-color:#c7d9ff}.note.red{background:var(--red-bg);border-color:#fecaca}.note.teal{background:var(--teal-bg);border-color:#a5f3fc}
+  .note b{display:block;margin-bottom:4px;font-size:12px;letter-spacing:.04em}
+  .note.amber b{color:var(--amber)}.note.green b{color:var(--green)}.note.blue b{color:var(--blue)}.note.red b{color:var(--red)}.note.teal b{color:var(--teal)}
+  code{font-family:var(--mono);font-size:13px;background:#eef0f3;padding:1px 6px;border-radius:5px;color:#334155}
+  pre{background:#1e2229;color:#e7e9ee;border-radius:10px;padding:14px 16px;overflow-x:auto;font-size:12.5px;line-height:1.6;margin:10px 0}pre code{background:none;color:inherit;font-family:var(--mono);padding:0;font-size:inherit}
+  ol,ul{margin:8px 0;padding-left:22px}li{margin:6px 0}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;margin:10px 0;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  th,td{padding:10px 11px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}th{background:#f2f4f7;font-size:13px;color:var(--ink2)}tr:last-child td{border:none}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:12px 0}
+  .tile{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:16px 17px}.tile h3{margin:0 0 6px;font-size:15px}.tile p{margin:0;color:var(--ink2);font-size:13.5px}
+  figure{margin:14px 0}figure img{max-width:100%;border:1px solid var(--line);border-radius:12px;display:block}figcaption{font-size:12.5px;color:var(--ink3);margin-top:6px}
+  .muted{color:var(--ink3);font-size:13px}.ok{color:var(--green);font-weight:600}.warn{color:var(--amber);font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>MiToHealthBridge iOS · 功能说明书</h1>
+  <p class="sub">把小米手环记录的泳池游泳数据回填进 Apple「健康」，补齐健身端残缺的距离、能量、划水数与心率。iPhone 单机直连，无需 Mac 中转。</p>
+  <p class="meta">v1.0.0 · Build 1 · 2026-12-02 真机验收 · 2026-12-07 重签名补录</p>
+  <div class="badges"><span>iOS 17+</span><span>SwiftUI</span><span>HealthKit</span><span>SwiftData</span><span>小米云端直连</span><span>Development 签名侧载</span></div>
+</header>
+
+<div class="note red">
+  <b>安装前必读 · 签名包已到期</b>
+  归档 ipa 为 <b>Development 签名、绑定单台真机</b>（UDID <code>YOUR_DEVICE_UDID</code>）的非分发包。其内嵌描述文件到期时间为 <b>2026-12-09 12:00（北京时间）</b>，即归档当日到期。到期后系统可能拦截启动，需在 Xcode 重新构建签名并装机。此包不可分发给他人、不可上架。
+</div>
+
+<div class="note teal">
+  <b>归档对齐说明</b>
+  工程内 <code>project.pbxproj</code> 的 Bundle ID 为脱敏占位 <code>com.example.mitohealthbridge</code>（开源仓库要求），而本归档 ipa 的实际签名为 <code>com.nick.mitohealthbridge</code>。因此归档复用已签名安装包，不对脱敏工程直接编译，以免 Bundle ID 不一致。
+</div>
+
+<h2>01 · 程序概览</h2>
+<div class="card">
+  <p>这是一个自用 iOS App：内置从 Python <code>mifit</code> 库移植到 Swift 的小米云端登录与拉取逻辑，扫码批准后自动同步游泳记录，核对后写入 HealthKit。Mac 导出 JSON 链路保留作兜底。</p>
+  <div class="grid">
+    <div class="tile"><h3>主链路</h3><p>iPhone 扫码登录 → 拉取近 30 天游泳记录 → 核对 → 去重 → 写入 HealthKit。</p></div>
+    <div class="tile"><h3>兜底链路</h3><p>Mac <code>export_swim.py</code> 导出标准 JSON → AirDrop / 文件 App → App 内导入。</p></div>
+    <div class="tile"><h3>留存</h3><p>SwiftData 保存 HealthKit 无对应类型的专项指标与原始 JSON 快照。</p></div>
+  </div>
+</div>
+
+<h2>02 · 使用流程</h2>
+<div class="card">
+  <ol>
+    <li>打开 App → 点 <strong>连接小米账号（扫码）</strong>，等待二维码出现。</li>
+    <li>用<strong>小米运动健康 App</strong> 扫码批准；批准后自动同步，进度圈显示状态。</li>
+    <li>记录进入「待写入」列表。选择<strong>重复记录策略</strong>（默认跳过已有），必要时填写兜底最大心率。</li>
+    <li>点 <strong>全部写入健康</strong> 或单条 <strong>写入健康</strong>；首次写入会请求健康授权。</li>
+    <li>日期窗口在「从小米拉取」区调整（默认近 30 天），可随时手动重新拉取。</li>
+  </ol>
+</div>
+<figure>
+  <img src="images/界面-记录核对.png" alt="记录核对界面">
+  <figcaption>记录核对页：距离、时长、能量、心率区间与专项指标（划频、Swolf、训练负荷等）。</figcaption>
+</figure>
+<figure>
+  <img src="images/界面-健身写入结果.png" alt="Apple 健身写入结果">
+  <figcaption>写入后 Apple「健身」中的游泳训练详情：距离、卡路里、配速、平均心率与池长。</figcaption>
+</figure>
+
+<h2>03 · 功能清单</h2>
+<table>
+  <tr><th>模块</th><th>能力</th></tr>
+  <tr><td>小米账号直连</td><td>扫码登录（cn 区）、STS 换令牌、会话存 Keychain、令牌自动续期；自动拉取近 30 天记录。</td></tr>
+  <tr><td>记录核对与写入</td><td>展示距离/时长/能量/心率/趟数/划水数；写入游泳 Workout（室内泳池）及距离、主动能量、划水数、心率样本。</td></tr>
+  <tr><td>去重策略</td><td>跳过已有 / 覆盖旧记录 / 两条并存；按 vendorTag + 时间窗 ±60s + epoch 精确匹配。</td></tr>
+  <tr><td>心率与分段</td><td>秒级心率 1 Hz 写入，无秒级回退分钟级；逐趟 Lap（真实起止/距离/划数/泳姿）；Apple 五档区间按阈值百分比重算。</td></tr>
+  <tr><td>手动覆盖</td><td>主泳姿（蛙/自/仰/蝶/混合/自动）与池长（25/50m/自动）；覆盖时强制删旧写新。</td></tr>
+  <tr><td>本地留存</td><td>SwiftData 保存划频、Swolf、训练负荷、恢复时间、有氧/无氧效果、小米区间、元气值与原始 JSON。</td></tr>
+  <tr><td>诊断面板</td><td>「列出健康库近期记录」：类型/距离/设备/来源/池长/主泳姿/逐趟泳姿。</td></tr>
+</table>
+
+<h2>04 · 真机验收（2026-12-02）</h2>
+<table>
+  <tr><th>验收项</th><th>结果</th></tr>
+  <tr><td>扫码登录 → STS 换令牌 → Keychain 持久化，失效自动续期</td><td class="ok">通过</td></tr>
+  <tr><td>拉取游泳记录，距离/时长/能量/心率/趟数与云端基线一致</td><td class="ok">通过</td></tr>
+  <tr><td>健康库出现游泳 Workout，时长/距离/主动能量/均心率/池长正确</td><td class="ok">通过</td></tr>
+  <tr><td>Apple 五档心率区间时长与阈值来源正确</td><td class="ok">通过</td></tr>
+  <tr><td>重复记录策略跳过 / 覆盖 / 并存生效</td><td class="ok">通过</td></tr>
+  <tr><td>泳姿覆盖：云端蛙泳 → 健康库仰泳，主泳姿与逐趟 Lap 全部生效</td><td class="ok">通过</td></tr>
+</table>
+<h3>已回填记录基线（健康库实测）</h3>
+<table>
+  <tr><th>开始时间</th><th>距离</th><th>时长</th><th>主动能量</th><th>平均心率</th><th>趟数</th></tr>
+  <tr><td>2026-11-04 13:32</td><td>1,025 m</td><td>3603 s</td><td>654 kcal</td><td>139 bpm</td><td>41</td></tr>
+  <tr><td>2026-11-04 14:33</td><td>225 m</td><td>1543 s</td><td>83 kcal</td><td>118 bpm</td><td>9</td></tr>
+  <tr><td>2026-11-02 13:34</td><td>1,000 m</td><td>4389 s</td><td>597 kcal</td><td>138 bpm</td><td>40</td></tr>
+</table>
+
+<h2>05 · 技术口径与限制</h2>
+<div class="card">
+  <h3>构建与签名</h3>
+  <ul>
+    <li>工程 <code>iOS/MiToHealthBridge.xcodeproj</code>，Scheme <code>MiToHealthBridge</code>；部署目标 iOS 17.0+。</li>
+    <li>Team <code>YOUR_TEAM_ID</code>，签名身份 <code>Apple Development: your-apple-id@example.com</code>。</li>
+    <li>归档 ipa 为 2026-12-07 从 Release <code>.app</code> 重签名生成，<code>codesign --verify --deep --strict</code> 通过。</li>
+  </ul>
+  <h3>已知限制（非缺陷）</h3>
+  <ul>
+    <li>来源身份记为本 App，无法伪装 Apple Watch；Watch 原生 Swolf 视图、分段页、泳姿标签不触发渲染。</li>
+    <li>划频、训练负荷、恢复时间、有氧/无氧效果等无 HealthKit 对应类型，仅本地留存。</li>
+    <li>小米五段心率区间仅自留对照；展示用 Apple 五档按心率序列重算；活动/总卡不可对调。</li>
+    <li>直连依赖非公开逆向接口，接口或风控变更可能失效，可回退 Mac 导出链路。</li>
+    <li>Development 包 7 天有效；本机无 Distribution 证书，不能导出 Ad Hoc / App Store 分发包。</li>
+  </ul>
+</div>
+
+<h2>06 · 归档文件索引</h2>
+<table>
+  <tr><th>文件</th><th>用途</th></tr>
+  <tr><td><code>MiToHealthBridge-iOS-1.0.0.ipa</code></td><td>v1.0.0 Development 签名单设备安装包（本归档唯一安装包）。</td></tr>
+  <tr><td><code>MiToHealthBridge-iOS-1.0.0-source.zip</code></td><td>完整工程源码 + 契约 + 脚本 + 文档，44 个文件，不含账号凭证与真实数据。</td></tr>
+  <tr><td><code>安装说明.md</code></td><td>签名状态、安装步骤、到期处理与限制。</td></tr>
+  <tr><td><code>产品说明.md</code></td><td>面向交付的纯文本产品说明。</td></tr>
+  <tr><td><code>images/</code></td><td>App 图标 + 2 张界面预览图。</td></tr>
+</table>
+<div class="note blue">
+  <b>法律与免责</b>
+  非官方、非合作项目；使用非公开逆向接口，风险自负；许可证 Apache-2.0。详见源码包内 <code>README.md</code> 与 <code>LICENSE</code>。
+</div>
+
+<p class="muted" style="margin-top:30px">归档整理：2026-12-09 · 版本 1.0.0（Build 1）· 参照 WorkClocks 归档形式</p>
+</div>
+</body>
+</html>
